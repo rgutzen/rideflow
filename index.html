@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>RideFlow — Zen</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0c1117">
+
+<!-- iOS standalone mode -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RideFlow">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- XP Toast -->
+<div class="xp-toast" id="xpToast">+15 XP</div>
+
+<!-- Level Up Celebration -->
+<div class="levelup-overlay" id="levelupOverlay">
+  <div class="levelup-icon" id="levelupIcon"></div>
+  <div class="levelup-text" id="levelupText"></div>
+  <div class="levelup-sub">Keep riding, keep flowing</div>
+</div>
+
+<!-- Body Scan / Guided Overlay -->
+<div class="overlay" id="overlay">
+  <button class="close-btn" onclick="closeOverlay()">&times;</button>
+  <div class="overlay-content" id="overlayContent">
+    <div class="body-figure" id="overlayIcon"></div>
+    <div class="step-text" id="overlayText"></div>
+    <div class="step-sub" id="overlaySub"></div>
+    <div class="step-progress" id="overlayProgress"></div>
+    <div class="overlay-timer-bar">
+      <div class="overlay-timer-fill" id="overlayTimerFill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">RideFlow</div>
+  <div class="rider-badge">
+    <span class="streak" id="streakBadge"></span>
+    <span class="level-pill" id="levelPill">
+      Lvl 1 &middot; <span id="xpNum">0</span> XP
+      <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill" style="width:0%"></div></div>
+    </span>
+  </div>
+</div>
+
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner" onclick="installApp()">
+  <div class="install-icon">&#x1F4F2;</div>
+  <div class="install-text">
+    <div class="install-title">Install RideFlow</div>
+    <div class="install-sub">Add to home screen for quick access</div>
+  </div>
+  <button class="install-dismiss" onclick="event.stopPropagation(); dismissInstall()">&times;</button>
+</div>
+
+<!-- Nearby indicator -->
+<div class="nearby-strip">
+  <span class="pulse-dot"></span>
+  <span><span class="count" id="nearbyCount">4</span> riders nearby</span>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- Daily Progress -->
+  <div class="progress-section">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00e676"/>
+            <stop offset="100%" stop-color="#00bcd4"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+        <circle class="ring-fg" id="progressRing" cx="60" cy="60" r="50"
+          stroke-dasharray="314"
+          stroke-dashoffset="314"/>
+      </svg>
+      <div class="ring-center">
+        <div class="mins" id="totalMins">0</div>
+        <div class="label">zen minutes today</div>
+      </div>
+    </div>
+    <div class="progress-sub">
+      <div class="item">
+        <div class="num green" id="sessionsCount">0</div>
+        <div class="lbl">Sessions</div>
+      </div>
+      <div class="item">
+        <div class="num orange" id="streakDays">0</div>
+        <div class="lbl">Day Streak</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Goal Banner -->
+  <div class="goal-banner" id="goalBanner">
+    <div class="goal-text" id="goalText"></div>
+  </div>
+
+  <!-- Breathing Exercise -->
+  <div class="breath-card" id="breathCard">
+    <div class="breath-title" id="breathTitle">Box Breathing</div>
+    <div class="breath-sub" id="breathSub">4 cycles &middot; ~1 min &middot; perfect while waiting</div>
+
+    <div class="pattern-selector">
+      <button class="pattern-btn active" data-pattern="box" onclick="selectPattern('box')">Box 4-4-4-4</button>
+      <button class="pattern-btn" data-pattern="calm" onclick="selectPattern('calm')">Calm 4-7-8</button>
+      <button class="pattern-btn" data-pattern="energize" onclick="selectPattern('energize')">Energize 2-1-4-1</button>
+    </div>
+
+    <div class="breath-ring-wrap">
+      <div class="breath-bg-circle"></div>
+      <div class="breath-circle ready" id="breathCircle">
+        <div class="phase-text" id="phaseText">Tap to begin</div>
+        <div class="phase-count" id="phaseCount"></div>
+      </div>
+    </div>
+    <div class="cycle-dots" id="cycleDots">
+      <div class="cycle-dot"></div>
+      <div class="cycle-dot"></div>
+      <div class="cycle-dot"></div>
+      <div class="cycle-dot"></div>
+    </div>
+    <button class="zen-btn" id="breathBtn" onclick="toggleBreathing()">Begin</button>
+  </div>
+
+  <!-- More exercises -->
+  <div class="section-title">Quick Resets</div>
+
+  <div class="exercise" onclick="startBodyScan()">
+    <div class="icon">&#x1F9D8;</div>
+    <div class="info">
+      <div class="name">Body Scan</div>
+      <div class="desc">Release riding tension &middot; 2 min guided</div>
+    </div>
+    <div class="xp-badge">+20 XP</div>
+  </div>
+
+  <div class="exercise" onclick="startGratitude()">
+    <div class="icon">&#x2728;</div>
+    <div class="info">
+      <div class="name">Gratitude Moment</div>
+      <div class="desc">Quick positivity boost &middot; 30 sec</div>
+    </div>
+    <div class="xp-badge">+10 XP</div>
+  </div>
+
+  <div class="exercise" onclick="startStretch()">
+    <div class="icon">&#x1F4AA;</div>
+    <div class="info">
+      <div class="name">Rider Stretch</div>
+      <div class="desc">Neck, back & wrists &middot; 3 min guided</div>
+    </div>
+    <div class="xp-badge">+25 XP</div>
+  </div>
+
+  <div class="exercise" onclick="startMicroMeditation()">
+    <div class="icon">&#x1F300;</div>
+    <div class="info">
+      <div class="name">Red Light Reset</div>
+      <div class="desc">15-second awareness exercise</div>
+    </div>
+    <div class="xp-badge">+5 XP</div>
+  </div>
+
+  <div class="exercise" onclick="startConnection()">
+    <div class="icon">&#x1F91D;</div>
+    <div class="info">
+      <div class="name">Rider Connection</div>
+      <div class="desc">Share a mindful moment &middot; ~2 min</div>
+    </div>
+    <div class="xp-badge">+15 XP</div>
+  </div>
+
+</div>
+
+<!-- Connection Chat Panel -->
+<div class="connection-panel" id="connectionPanel">
+  <div class="connection-header">
+    <button class="close-btn" onclick="closeConnection()">&times;</button>
+    <div class="connection-header-info">
+      <span class="pulse-dot"></span>
+      <span><span id="connectionRiderCount">3</span> riders nearby</span>
+    </div>
+    <div class="connection-location">Waiting at the same spot</div>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="quick-replies" id="quickReplies"></div>
+  <div class="chat-input-row" id="chatInputRow">
+    <input type="text" class="chat-input" id="chatInput" placeholder="Type your own response..." maxlength="120">
+    <button class="chat-send-btn" id="chatSendBtn" onclick="handleFreeText()">&#x27A4;</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

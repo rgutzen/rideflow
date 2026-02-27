@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RideFlow — Mindfulness for Delivery Riders</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #0a0e14;
+    --surface: #141a24;
+    --surface2: #1c2636;
+    --accent: #00e676;
+    --accent2: #00bcd4;
+    --accent-glow: rgba(0, 230, 118, 0.15);
+    --text: #e0e8ef;
+    --text2: #6b8299;
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ---- NAV ---- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 18px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10, 14, 20, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: padding 0.3s;
+  }
+  nav.scrolled { padding: 12px 40px; }
+  .nav-logo {
+    font-size: 22px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    color: var(--text2); text-decoration: none; font-size: 14px;
+    font-weight: 500; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
+    -webkit-text-fill-color: #0a0e14 !important;
+    color: #0a0e14 !important;
+    padding: 10px 24px; border-radius: 50px; font-weight: 600 !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0, 230, 118, 0.3);
+  }
+
+  /* ---- HERO ---- */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 120px 40px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .hero-bg-glow.g1 { top: -100px; right: -100px; background: var(--accent); }
+  .hero-bg-glow.g2 { bottom: -200px; left: -100px; background: var(--accent2); }
+
+  .hero-content {
+    max-width: 1200px; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    position: relative; z-index: 1;
+  }
+  .hero-text h1 {
+    font-size: clamp(40px, 5vw, 64px);
+    font-weight: 900; line-height: 1.08;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+  .hero-text h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-text .subtitle {
+    font-size: 18px; color: var(--text2);
+    max-width: 480px; margin-bottom: 40px;
+    line-height: 1.7;
+  }
+  .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #00c964);
+    color: #0a0e14; padding: 16px 36px; border-radius: 50px;
+    font-size: 16px; font-weight: 700; border: none; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0, 230, 118, 0.35);
+  }
+  .btn-secondary {
+    background: var(--surface2); color: var(--text);
+    padding: 16px 36px; border-radius: 50px;
+    font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover {
+    background: #253040;
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  /* ---- PHONE MOCKUP ---- */
+  .hero-phone {
+    display: flex; justify-content: center;
+  }
+  .phone-frame {
+    width: 280px; height: 580px;
+    background: var(--surface);
+    border-radius: 40px;
+    border: 3px solid #2a3545;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      0 40px 80px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(255,255,255,0.03),
+      inset 0 0 30px rgba(0,0,0,0.3);
+    transform: perspective(800px) rotateY(-8deg) rotateX(3deg);
+    transition: transform 0.4s;
+  }
+  .phone-frame:hover {
+    transform: perspective(800px) rotateY(-2deg) rotateX(1deg);
+  }
+  .phone-notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 28px;
+    background: #0a0e14; border-radius: 0 0 18px 18px; z-index: 2;
+  }
+  .phone-screen {
+    padding: 40px 20px 20px;
+    height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  /* Breathing animation inside phone */
+  .breath-demo {
+    position: relative;
+    width: 140px; height: 140px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .breath-circle {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent), var(--accent2));
+    animation: breathe 8s ease-in-out infinite;
+    box-shadow: 0 0 40px rgba(0, 230, 118, 0.3);
+  }
+  .breath-ring {
+    position: absolute;
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 230, 118, 0.15);
+    animation: breatheRing 8s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.6); opacity: 0.7; }
+    25% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1); opacity: 1; }
+    75% { transform: scale(0.6); opacity: 0.7; }
+  }
+  @keyframes breatheRing {
+    0%, 100% { transform: scale(0.7); opacity: 0.3; }
+    25% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1); opacity: 0.6; }
+    75% { transform: scale(0.7); opacity: 0.3; }
+  }
+  .phone-label {
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .phone-phase {
+    font-size: 18px; font-weight: 700; color: var(--text);
+    animation: phaseSwitch 8s ease-in-out infinite;
+  }
+  @keyframes phaseSwitch {
+    0%, 20% { content: "Inhale"; }
+  }
+  .phone-dots {
+    display: flex; gap: 6px; margin-top: 16px;
+  }
+  .phone-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); opacity: 0.25;
+  }
+  .phone-dots span.active { opacity: 1; }
+  .phone-dots span:nth-child(1) { animation: dotPulse 8s infinite 0s; }
+  .phone-dots span:nth-child(2) { animation: dotPulse 8s infinite 2s; }
+  .phone-dots span:nth-child(3) { animation: dotPulse 8s infinite 4s; }
+  .phone-dots span:nth-child(4) { animation: dotPulse 8s infinite 6s; }
+  @keyframes dotPulse {
+    0%, 20% { opacity: 1; } 25%, 95% { opacity: 0.25; }
+  }
+
+  .phone-xp {
+    position: absolute; bottom: 30px; left: 20px; right: 20px;
+    background: rgba(0, 230, 118, 0.12);
+    border: 1px solid rgba(0, 230, 118, 0.2);
+    border-radius: 12px; padding: 10px 14px;
+    font-size: 12px; font-weight: 600; color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+    animation: xpFloat 4s ease-in-out infinite;
+  }
+  @keyframes xpFloat {
+    0%, 100% { transform: translateY(0); opacity: 0.9; }
+    50% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* ---- STATS BAR ---- */
+  .stats-bar {
+    padding: 40px;
+    display: flex; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  .stats-inner {
+    max-width: 900px; width: 100%;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: rgba(255,255,255,0.04);
+    border-radius: var(--radius); overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .stat {
+    background: var(--surface);
+    padding: 32px; text-align: center;
+  }
+  .stat-number {
+    font-size: 36px; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+
+  /* ---- SECTION COMMON ---- */
+  section { padding: 100px 40px; }
+  .section-label {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800; letter-spacing: -1px;
+    margin-bottom: 16px; line-height: 1.15;
+  }
+  .section-desc {
+    font-size: 17px; color: var(--text2);
+    max-width: 560px; line-height: 1.7;
+    margin-bottom: 48px;
+  }
+
+  /* ---- PROBLEM ---- */
+  .problem {
+    background: linear-gradient(180deg, var(--bg), var(--surface));
+  }
+  .problem-grid {
+    max-width: 1000px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+  }
+  .problem-card {
+    background: var(--surface2);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: var(--radius); padding: 32px;
+    transition: transform 0.2s, border-color 0.3s;
+  }
+  .problem-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 230, 118, 0.15);
+  }
+  .problem-icon {
+    font-size: 32px; margin-bottom: 16px;
+    width: 56px; height: 56px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-glow); border-radius: 14px;
+  }
+  .problem-card h3 {
+    font-size: 17px; font-weight: 700; margin-bottom: 8px;
+  }
+  .problem-card p {
+    font-size: 14px; color: var(--text2); line-height: 1.6;
+  }
+
+  /* ---- FEATURES ---- */
+  .features {
+    background: var(--bg);
+    position: relative;
+  }
+  .features-center {
+    max-width: 1000px; margin: 0 auto; text-align: center;
+  }
+  .features-center .section-desc { margin: 0 auto 48px; }
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+    text-align: left;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: var(--radius); padding: 36px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, border-color 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 230, 118, 0.15);
+  }
+  .feature-card.featured {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+    align-items: center;
+  }
+  .feature-icon {
+    font-size: 28px; margin-bottom: 16px;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--accent-glow); border-radius: 14px;
+  }
+  .feature-card h3 {
+    font-size: 20px; font-weight: 700; margin-bottom: 8px;
+  }
+  .feature-card .badge {
+    display: inline-block;
+    background: rgba(0, 230, 118, 0.12); color: var(--accent);
+    font-size: 11px; font-weight: 700; padding: 4px 10px;
+    border-radius: 20px; margin-bottom: 12px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .feature-card p {
+    font-size: 14px; color: var(--text2); line-height: 1.7;
+  }
+  .feature-card .time-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--surface2); border-radius: 8px;
+    padding: 6px 12px; margin-top: 12px;
+    font-size: 12px; color: var(--text2); font-weight: 500;
+  }
+
+  /* Featured card internal breathing visual */
+  .featured-visual {
+    display: flex; align-items: center; justify-content: center;
+    position: relative; height: 200px;
+  }
+  .featured-breath {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, var(--accent), var(--accent2));
+    animation: breathe 8s ease-in-out infinite;
+    box-shadow: 0 0 60px rgba(0, 230, 118, 0.25);
+  }
+  .featured-breath-ring {
+    position: absolute;
+    width: 170px; height: 170px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(0, 230, 118, 0.12);
+    animation: breatheRing 8s ease-in-out infinite;
+  }
+  .phase-labels {
+    position: absolute;
+    font-size: 11px; color: var(--text2); font-weight: 500;
+  }
+  .phase-labels.top { top: 0; }
+  .phase-labels.bottom { bottom: 0; }
+  .phase-labels.left { left: 0; }
+  .phase-labels.right { right: 0; }
+
+  /* ---- GAMIFICATION ---- */
+  .gamification {
+    background: linear-gradient(180deg, var(--bg), var(--surface));
+  }
+  .gamification-center {
+    max-width: 1000px; margin: 0 auto;
+  }
+  .game-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+  }
+  .game-card {
+    background: var(--surface2);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: var(--radius); padding: 28px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.3s;
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0, 230, 118, 0.15);
+  }
+  .game-visual {
+    margin-bottom: 16px;
+    display: flex; justify-content: center;
+  }
+  .xp-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e14; font-size: 18px; font-weight: 800;
+    padding: 10px 20px; border-radius: 50px;
+  }
+  .streak-num {
+    font-size: 42px; font-weight: 900;
+    background: linear-gradient(135deg, #ffab40, #ff7043);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .level-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 2px solid var(--accent);
+    color: var(--accent); font-size: 15px; font-weight: 800;
+    padding: 10px 22px; border-radius: 50px;
+  }
+  .progress-ring-demo {
+    width: 64px; height: 64px; position: relative;
+  }
+  .progress-ring-demo svg { transform: rotate(-90deg); }
+  .progress-ring-bg {
+    fill: none; stroke: var(--surface); stroke-width: 5;
+  }
+  .progress-ring-fill {
+    fill: none; stroke: url(#ringGrad); stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 163; stroke-dashoffset: 49;
+    animation: ringFill 3s ease-out infinite alternate;
+  }
+  @keyframes ringFill {
+    0% { stroke-dashoffset: 130; }
+    100% { stroke-dashoffset: 30; }
+  }
+  .game-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .game-card p { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* ---- COMMUNITY ---- */
+  .community {
+    background: var(--bg);
+    text-align: center;
+  }
+  .community-center { max-width: 600px; margin: 0 auto; }
+  .community-center .section-desc { margin: 0 auto 40px; }
+  .community-strip {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 50px; padding: 16px 32px;
+    position: relative;
+  }
+  .pulse-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(0, 230, 118, 0); }
+  }
+  .community-strip span {
+    font-size: 15px; font-weight: 600; color: var(--text);
+  }
+  .community-note {
+    margin-top: 20px;
+    font-size: 13px; color: var(--text2);
+  }
+
+  /* ---- HOW IT WORKS ---- */
+  .how-it-works {
+    background: linear-gradient(180deg, var(--bg), var(--surface));
+  }
+  .how-center { max-width: 800px; margin: 0 auto; text-align: center; }
+  .how-center .section-desc { margin: 0 auto 48px; }
+  .steps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+    text-align: center;
+  }
+  .step { position: relative; }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0a0e14; font-size: 20px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .step h4 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .step p { font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .step-connector {
+    position: absolute; top: 24px; left: 70%; right: -30%;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(0,230,118,0.3), rgba(0,230,118,0));
+  }
+
+  /* ---- CTA ---- */
+  .cta-section {
+    padding: 120px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: var(--accent);
+    filter: blur(150px);
+    opacity: 0.06;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-section h2 {
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 900; letter-spacing: -1.5px;
+    margin-bottom: 16px; position: relative; z-index: 1;
+  }
+  .cta-section h2 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .cta-section p {
+    font-size: 17px; color: var(--text2);
+    margin-bottom: 36px; position: relative; z-index: 1;
+  }
+  .cta-section .btn-primary { position: relative; z-index: 1; }
+
+  /* ---- FOOTER ---- */
+  footer {
+    padding: 40px; text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  footer p { font-size: 13px; color: var(--text2); }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ---- SCROLL ANIMATIONS ---- */
+  .fade-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 900px) {
+    .hero-content { grid-template-columns: 1fr; text-align: center; gap: 50px; }
+    .hero-text .subtitle { margin-left: auto; margin-right: auto; }
+    .hero-buttons { justify-content: center; }
+    .feature-card.featured { grid-template-columns: 1fr; }
+    .game-grid { grid-template-columns: repeat(2, 1fr); }
+    .problem-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .step-connector { display: none; }
+    .stats-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    nav { padding: 14px 20px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    section, .hero { padding: 60px 20px; }
+    .stats-bar { padding: 20px; }
+    .feature-grid, .game-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">RideFlow</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#gamification">Gamification</a>
+    <a href="#cta" class="nav-cta">Try the Prototype</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-glow g1"></div>
+  <div class="hero-bg-glow g2"></div>
+  <div class="hero-content">
+    <div class="hero-text fade-up">
+      <h1>Find your calm<br>between <span>deliveries</span></h1>
+      <p class="subtitle">
+        Micro-mindfulness designed for delivery riders. Quick breathing exercises,
+        body scans, and stretches that fit into restaurant waits
+        and red lights &mdash; all gamified to build a daily wellness habit.
+      </p>
+      <div class="hero-buttons">
+        <a href="index.html" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Try Interactive Demo
+        </a>
+        <a href="#features" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          Learn More
+        </a>
+      </div>
+    </div>
+    <div class="hero-phone fade-up" style="transition-delay:0.15s">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-label">Box Breathing</div>
+          <div class="breath-demo">
+            <div class="breath-ring"></div>
+            <div class="breath-circle"></div>
+          </div>
+          <div class="phone-phase" id="phaseText">Inhale</div>
+          <div class="phone-dots">
+            <span class="active"></span><span></span><span></span><span></span>
+          </div>
+          <div class="phone-xp">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            +15 XP Earned!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar fade-up">
+  <div class="stats-inner">
+    <div class="stat">
+      <div class="stat-number">30s</div>
+      <div class="stat-label">Shortest exercise</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">5</div>
+      <div class="stat-label">Zen Moments</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">10min</div>
+      <div class="stat-label">Daily goal</div>
+    </div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div style="max-width:1000px; margin:0 auto;">
+    <div class="section-label fade-up">The Problem</div>
+    <div class="section-title fade-up">Delivery riding takes a hidden toll</div>
+    <div class="section-desc fade-up">
+      Long hours, traffic stress, and constant time pressure wear down riders physically and mentally.
+      But the downtime between orders is an untapped opportunity.
+    </div>
+  </div>
+  <div class="problem-grid">
+    <div class="problem-card fade-up">
+      <div class="problem-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <h3>Chronic Stress</h3>
+      <p>Constant navigation, traffic, and tight delivery windows create sustained cortisol spikes throughout every shift.</p>
+    </div>
+    <div class="problem-card fade-up" style="transition-delay:0.1s">
+      <div class="problem-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <h3>Dead Wait Time</h3>
+      <p>Riders spend 20&ndash;40% of shifts waiting at restaurants. This time goes to doom-scrolling instead of recovery.</p>
+    </div>
+    <div class="problem-card fade-up" style="transition-delay:0.2s">
+      <div class="problem-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <h3>Physical Tension</h3>
+      <p>Hours in riding position cause neck, shoulder, wrist, and back tension that compounds over weeks without relief.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-center">
+    <div class="section-label fade-up">Zen Moments</div>
+    <div class="section-title fade-up">Five exercises. Zero friction.</div>
+    <div class="section-desc fade-up">
+      Each exercise is designed for the realities of delivery work &mdash; quick enough for a red light,
+      calming enough for a restaurant wait.
+    </div>
+    <div class="feature-grid">
+      <!-- Featured: Box Breathing -->
+      <div class="feature-card featured fade-up">
+        <div>
+          <div class="badge">Core Feature</div>
+          <h3>Box Breathing</h3>
+          <p>
+            The signature exercise. An animated circle guides you through four phases &mdash;
+            inhale, hold, exhale, hold &mdash; with a visual countdown and cycle-progress dots.
+            Clinically proven to activate your parasympathetic nervous system in under 2 minutes.
+          </p>
+          <div class="time-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            4 cycles &middot; ~2 min
+          </div>
+        </div>
+        <div class="featured-visual">
+          <div class="featured-breath-ring"></div>
+          <div class="featured-breath"></div>
+          <span class="phase-labels top">Inhale</span>
+          <span class="phase-labels bottom">Exhale</span>
+          <span class="phase-labels left" style="top:50%;transform:translateY(-50%)">Hold</span>
+          <span class="phase-labels right" style="top:50%;transform:translateY(-50%)">Hold</span>
+        </div>
+      </div>
+      <!-- Body Scan -->
+      <div class="feature-card fade-up">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3>Body Scan</h3>
+        <p>Guided attention through neck, shoulders, wrists, and back &mdash; the areas riders stress most.</p>
+        <div class="time-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          ~2 min
+        </div>
+      </div>
+      <!-- Gratitude -->
+      <div class="feature-card fade-up" style="transition-delay:0.1s">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+        </div>
+        <h3>Gratitude Moment</h3>
+        <p>Randomized reflective prompts shift your mindset in 30 seconds. A quick mental reset between drops.</p>
+        <div class="time-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          30 sec
+        </div>
+      </div>
+      <!-- Rider Stretch -->
+      <div class="feature-card fade-up">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+        </div>
+        <h3>Rider Stretch</h3>
+        <p>Guided stretching sequence targeting neck, back, and wrists. Undo the damage of hours on the bike.</p>
+        <div class="time-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          ~2 min
+        </div>
+      </div>
+      <!-- Red Light Reset -->
+      <div class="feature-card fade-up" style="transition-delay:0.1s">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </div>
+        <h3>Red Light Reset</h3>
+        <p>Ultra-quick 15-second 3-2-1 senses exercise. Name 3 things you see, 2 you hear, 1 you feel. Done before the light turns green.</p>
+        <div class="time-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          15 sec
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMIFICATION -->
+<section class="gamification" id="gamification">
+  <div class="gamification-center">
+    <div class="section-label fade-up">Gamification</div>
+    <div class="section-title fade-up">Turn mindfulness into a streak</div>
+    <div class="section-desc fade-up">
+      Every exercise earns XP. Every day builds your streak.
+      Light-touch gamification that motivates without adding pressure.
+    </div>
+    <div class="game-grid">
+      <div class="game-card fade-up">
+        <div class="game-visual">
+          <div class="xp-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            +25 XP
+          </div>
+        </div>
+        <h4>XP Per Exercise</h4>
+        <p>Earn 5&ndash;25 XP for each completed moment. Longer exercises = more XP.</p>
+      </div>
+      <div class="game-card fade-up" style="transition-delay:0.1s">
+        <div class="game-visual">
+          <div class="streak-num">7</div>
+        </div>
+        <h4>Day Streak</h4>
+        <p>Build consistency. Your streak grows every day you complete at least one exercise.</p>
+      </div>
+      <div class="game-card fade-up" style="transition-delay:0.2s">
+        <div class="game-visual">
+          <div class="level-badge">Lv 4</div>
+        </div>
+        <h4>Level System</h4>
+        <p>Accumulate XP to level up. A visible pill badge shows your progress at a glance.</p>
+      </div>
+      <div class="game-card fade-up" style="transition-delay:0.3s">
+        <div class="game-visual">
+          <svg class="progress-ring-demo" viewBox="0 0 60 60">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="var(--accent)"/>
+                <stop offset="100%" stop-color="var(--accent2)"/>
+              </linearGradient>
+            </defs>
+            <circle class="progress-ring-bg" cx="30" cy="30" r="26"/>
+            <circle class="progress-ring-fill" cx="30" cy="30" r="26"/>
+          </svg>
+        </div>
+        <h4>Daily Progress</h4>
+        <p>A glowing ring tracks your minutes toward the 10-min daily goal. Fill it up to feel accomplished.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="community" id="community">
+  <div class="community-center">
+    <div class="section-label fade-up">Rider Presence</div>
+    <div class="section-title fade-up">You're not riding alone</div>
+    <div class="section-desc fade-up">
+      A minimal proximity indicator shows other riders nearby.
+      No chat, no map &mdash; just the comforting awareness that you're part of a community.
+    </div>
+    <div class="community-strip fade-up">
+      <div class="pulse-dot"></div>
+      <span id="riderCount">4 riders nearby</span>
+    </div>
+    <p class="community-note fade-up">Simulated real-time presence awareness</p>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="how-center">
+    <div class="section-label fade-up">How It Works</div>
+    <div class="section-title fade-up">Mindfulness in three taps</div>
+    <div class="section-desc fade-up">
+      No accounts, no setup, no friction. Open the app and start your first Zen Moment.
+    </div>
+    <div class="steps">
+      <div class="step fade-up">
+        <div class="step-num">1</div>
+        <div class="step-connector"></div>
+        <h4>Pick a Moment</h4>
+        <p>Choose from 5 exercises based on how much time you have &mdash; 15 seconds to 2 minutes.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay:0.1s">
+        <div class="step-num">2</div>
+        <div class="step-connector"></div>
+        <h4>Follow the Flow</h4>
+        <p>Visual guides lead you through each step. No reading, no thinking &mdash; just follow.</p>
+      </div>
+      <div class="step fade-up" style="transition-delay:0.2s">
+        <div class="step-num">3</div>
+        <h4>Earn & Grow</h4>
+        <p>Collect XP, build your streak, and watch your daily progress ring fill up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-glow"></div>
+  <h2 class="fade-up">Ready to find your <span>flow</span>?</h2>
+  <p class="fade-up">Try the interactive prototype and experience every Zen Moment.</p>
+  <a href="index.html" class="btn-primary fade-up" style="transition-delay:0.1s">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Launch Demo
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>RideFlow &mdash; a concept prototype &middot; Built with care for delivery riders everywhere</p>
+</footer>
+
+<script>
+// Scroll-triggered fade-in animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Nav shrink on scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Cycle phase text in hero phone
+const phases = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+let phaseIdx = 0;
+setInterval(() => {
+  phaseIdx = (phaseIdx + 1) % 4;
+  document.getElementById('phaseText').textContent = phases[phaseIdx];
+  document.querySelectorAll('.phone-dots span').forEach((d, i) => {
+    d.classList.toggle('active', i === phaseIdx);
+  });
+}, 2000);
+
+// Fluctuating rider count
+setInterval(() => {
+  const count = 3 + Math.floor(Math.random() * 5);
+  document.getElementById('riderCount').textContent = count + ' riders nearby';
+}, 4000);
+</script>
+</body>
+</html>
